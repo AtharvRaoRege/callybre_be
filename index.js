@@ -5,7 +5,18 @@ const cors = require('cors');
 
 const app = express();
 app.use(express.json());
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:8080' }));
+const allowedOrigins = [
+  'http://localhost:8080',
+  'http://localhost:5173',
+  'https://callybre.com',
+  'https://www.callybre.com',
+];
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    cb(new Error('Not allowed by CORS'));
+  },
+}));
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
